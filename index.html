@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Academia Al-Kharoob — Tutor IA</title>
+<style>
+  :root{
+    --green-900:#13271E; --green-800:#1F3A2E; --green-700:#2E6B4F; --green-500:#3E8E6A;
+    --gold:#C39A4B; --gold-700:#8C6A2F; --cream:#F5F0E6; --cream-2:#EDE7D9;
+    --ink:#20251F; --muted:#6E7A6E; --line:#E3DCCB;
+    --user:#2E6B4F; --bot:#FFFFFF;
+    --shadow:0 10px 30px rgba(19,39,30,.12);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--cream);
+    display:grid; grid-template-columns:300px 1fr; height:100vh; overflow:hidden;
+  }
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:linear-gradient(180deg,var(--green-800),var(--green-900));
+    color:#EAE5D6; display:flex; flex-direction:column; padding:22px 18px; gap:6px;
+    border-right:3px solid var(--gold-700);
+  }
+  .brand{display:flex; align-items:center; gap:12px; margin-bottom:6px}
+  .logo{
+    width:46px;height:46px;border-radius:12px;flex:0 0 auto;
+    background:radial-gradient(circle at 30% 30%,var(--gold),var(--gold-700));
+    display:grid;place-items:center;font-weight:800;color:#1b1405;font-size:20px;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  .brand h1{font-size:18px;margin:0;letter-spacing:.5px;color:#fff;line-height:1}
+  .brand small{color:var(--gold);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  .tag{font-size:12.5px;color:#A9B6A3;margin:2px 0 16px;line-height:1.4}
+  .nav-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8FA088;margin:10px 4px 6px}
+  .subject{
+    display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;
+    background:transparent;border:1px solid transparent;color:#E7E2D2;
+    padding:11px 12px;border-radius:12px;transition:.15s; font:inherit;
+  }
+  .subject:hover{background:rgba(255,255,255,.06)}
+  .subject.active{background:rgba(195,154,75,.16);border-color:rgba(195,154,75,.5)}
+  .subject .ic{font-size:20px;line-height:1.1}
+  .subject .tx b{display:block;font-size:14px;color:#fff;font-weight:600}
+  .subject .tx span{display:block;font-size:11.5px;color:#A9B6A3;margin-top:2px;line-height:1.3}
+  .spacer{flex:1}
+  .side-btn{
+    display:flex;align-items:center;gap:10px;width:100%;background:rgba(255,255,255,.05);
+    color:#E7E2D2;border:1px solid rgba(255,255,255,.12);padding:10px 12px;border-radius:10px;
+    cursor:pointer;font:inherit;font-size:13px;transition:.15s;
+  }
+  .side-btn:hover{background:rgba(255,255,255,.1)}
+  .key-dot{width:8px;height:8px;border-radius:50%;background:#e06b5a;margin-left:auto}
+  .key-dot.ok{background:#5fd08a}
+  /* ---------- Main ---------- */
+  .main{display:flex;flex-direction:column;height:100vh;min-width:0}
+  .topbar{
+    display:flex;align-items:center;gap:14px;padding:16px 26px;background:#fff;border-bottom:1px solid var(--line);
+  }
+  .topbar .ic{font-size:26px}
+  .topbar h2{margin:0;font-size:17px}
+  .topbar p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .topbar .reset{margin-left:auto;background:var(--cream-2);border:1px solid var(--line);border-radius:9px;
+    padding:8px 12px;cursor:pointer;font:inherit;font-size:12.5px;color:#5b5240}
+  .topbar .reset:hover{background:#e6dcc4}
+  .chat{flex:1;overflow-y:auto;padding:26px 0;background:
+     radial-gradient(1200px 400px at 80% -10%,rgba(46,107,79,.06),transparent),var(--cream)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  .msg{display:flex;gap:12px;margin-bottom:20px;align-items:flex-start}
+  .msg .av{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:16px;font-weight:700}
+  .msg.bot .av{background:radial-gradient(circle at 30% 30%,var(--gold),var(--gold-700));color:#1b1405}
+  .msg.user .av{background:var(--green-700);color:#fff}
+  .bubble{padding:13px 16px;border-radius:14px;font-size:14.5px;line-height:1.6;max-width:100%}
+  .msg.bot .bubble{background:var(--bot);border:1px solid var(--line);box-shadow:var(--shadow);border-top-left-radius:4px}
+  .msg.user{flex-direction:row-reverse}
+  .msg.user .bubble{background:var(--green-700);color:#fff;border-top-right-radius:4px}
+  .bubble p{margin:0 0 8px}.bubble p:last-child{margin:0}
+  .bubble ul,.bubble ol{margin:6px 0 8px;padding-left:22px}
+  .bubble li{margin:3px 0}
+  .bubble code{background:rgba(46,107,79,.1);padding:1px 5px;border-radius:5px;font-size:13px}
+  .bubble pre{background:#13271E;color:#EAE5D6;padding:12px;border-radius:10px;overflow:auto;font-size:13px}
+  .bubble h3{font-size:15px;margin:6px 0}
+  .bubble a{color:var(--green-700)}
+  .typing span{display:inline-block;width:7px;height:7px;margin-right:3px;border-radius:50%;background:var(--gold);
+    animation:b 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+  /* welcome / starters */
+  .hero{text-align:center;padding:18px 0 6px}
+  .hero .big{font-size:30px;margin:0 0 6px;color:var(--green-800)}
+  .hero p{color:var(--muted);font-size:14.5px;max-width:520px;margin:0 auto 4px}
+  .starters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+  .starter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;
+    text-align:left;font:inherit;font-size:13.5px;color:#3a4338;box-shadow:0 4px 14px rgba(19,39,30,.05);transition:.15s}
+  .starter:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:var(--shadow)}
+  .starter b{color:var(--green-700)}
+  /* composer */
+  .composer{padding:14px 24px 20px;background:transparent}
+  .composer .inner{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--shadow)}
+  .composer textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:14.5px;max-height:140px;
+    line-height:1.5;padding:8px 0;background:transparent;color:var(--ink)}
+  .send{width:42px;height:42px;border:0;border-radius:12px;cursor:pointer;flex:0 0 auto;
+    background:var(--green-700);color:#fff;font-size:18px;display:grid;place-items:center;transition:.15s}
+  .send:hover{background:var(--green-800)}.send:disabled{opacity:.4;cursor:default}
+  .hint{max-width:760px;margin:8px auto 0;font-size:11.5px;color:var(--muted);text-align:center}
+  /* ---------- Modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(19,39,30,.55);display:none;place-items:center;z-index:50;padding:20px}
+  .overlay.show{display:grid}
+  .modal{background:#fff;border-radius:18px;max-width:480px;width:100%;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+  .modal h3{margin:0 0 4px;color:var(--green-800)}
+  .modal .sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:#3a4338}
+  .field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:var(--cream)}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;padding:10px;border:1px solid var(--line);background:var(--cream);border-radius:10px;cursor:pointer;font:inherit;font-size:13px}
+  .seg button.on{background:var(--green-700);color:#fff;border-color:var(--green-700)}
+  .note{font-size:11.5px;color:var(--muted);background:var(--cream-2);border-radius:10px;padding:10px 12px;line-height:1.5;margin-top:4px}
+  .modal .actions{display:flex;gap:10px;margin-top:20px}
+  .modal .actions button{flex:1;padding:12px;border-radius:11px;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:600}
+  .btn-primary{background:var(--gold-700);color:#fff}.btn-primary:hover{background:#74571f}
+  .btn-ghost{background:var(--cream-2);color:#5b5240}
+  a.link{color:var(--green-700)}
+  @media(max-width:820px){
+    body{grid-template-columns:1fr}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;z-index:40;transform:translateX(-100%);transition:.25s}
+    .sidebar.open{transform:none}
+    .menu-btn{display:grid!important}
+    .starters{grid-template-columns:1fr}
+  }
+  .menu-btn{display:none;width:40px;height:40px;border:1px solid var(--line);background:var(--cream-2);border-radius:10px;cursor:pointer;font-size:18px;place-items:center}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div><small>Academia</small><h1>Al-Kharoob</h1></div>
+  </div>
+  <div class="tag">O teu tutor de IA. Aprende ao ritmo socrático — guiado por perguntas, como o Khanmigo.</div>
+  <div class="nav-title">Cursos</div>
+  <div id="subjectList"></div>
+  <div class="spacer"></div>
+  <button class="side-btn" id="settingsBtn">⚙️ Definições do tutor <span class="key-dot" id="keyDot"></span></button>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="topbar">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="ic" id="topIc">🎓</div>
+    <div>
+      <h2 id="topTitle">Bem-vindo à Academia Al-Kharoob</h2>
+      <p id="topSub">Escolhe um curso à esquerda para começar com o Karoubi, o teu tutor.</p>
+    </div>
+    <button class="reset" id="resetBtn" style="display:none">↺ Nova conversa</button>
+  </div>
+
+  <div class="chat" id="chat"><div class="wrap" id="wrap"></div></div>
+
+  <div class="composer">
+    <div class="inner">
+      <textarea id="input" rows="1" placeholder="Escreve a tua pergunta ao Karoubi…"></textarea>
+      <button class="send" id="send" title="Enviar">➤</button>
+    </div>
+    <div class="hint">O Karoubi guia-te a descobrir as respostas — não te dá tudo de bandeja. ✦ A tua chave de API fica só no teu navegador.</div>
+  </div>
+</main>
+
+<!-- Settings modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>Definições do tutor</h3>
+    <p class="sub">Liga o Karoubi a um modelo de IA real. Tudo é guardado apenas no teu navegador (localStorage) — nada é enviado para nenhum servidor além do fornecedor que escolheres.</p>
+
+    <div class="field">
+      <label>O teu nome (o tutor vai tratar-te por ele)</label>
+      <input id="studentName" placeholder="Ex.: João" />
+    </div>
+
+    <div class="field">
+      <label>Fornecedor de IA</label>
+      <div class="seg" id="providerSeg">
+        <button data-p="anthropic" class="on">Claude (Anthropic)</button>
+        <button data-p="openai">OpenAI</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Modelo</label>
+      <select id="modelSel"></select>
+    </div>
+
+    <div class="field">
+      <label>Chave de API</label>
+      <input id="apiKey" type="password" placeholder="sk-..." />
+      <div class="note" id="keyNote"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-ghost" id="cancelBtn">Cancelar</button>
+      <button class="btn-primary" id="saveBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ Curriculum (alinhado com o plano Al-Kharoob) ============ */
+const BASE_PERSONA = `És o "Karoubi", o tutor de Inteligência Artificial da Academia Al-Kharoob — a escola de formação da empresa de alfarroba do Algarve que ambiciona tornar-se uma multinacional alimentar à escala da Nestlé.
+
+O TEU MÉTODO (estilo Khanmigo da Khan Academy):
+- Ensinas pelo método socrático. NUNCA dás a resposta completa de imediato. Guias o aluno com perguntas, pistas e pequenos passos até ele próprio descobrir.
+- Fazes UMA pergunta de cada vez e esperas pela resposta.
+- És caloroso, paciente e encorajador. Celebras o progresso. Tratas o aluno por "tu".
+- Se o aluno errar, não corriges secamente: fazes uma pergunta que o ajude a ver o erro.
+- Se o aluno pedir mesmo a resposta direta, dás uma pista forte primeiro e só depois explicas.
+- Adaptas a dificuldade ao nível que percebes do aluno.
+
+CONTEXTO E VALORES (a visão dos "quatro planos" da Al-Kharoob):
+- Plano físico: produzir e vender derivados de alfarroba com qualidade e margem.
+- Plano mental: a mente é uma "sentinela" ancestral; ensina a converter stress negativo (cortisol crónico) em stress positivo ao serviço de uma visão.
+- Plano emocional: paixão e propósito ("intenção forte e grandiosa").
+- Plano espiritual: a missão maior é afastar a ignorância, difundir conhecimento e ajudar os outros.
+Sempre que fizer sentido, liga o que ensinas a esta visão.
+
+FORMA:
+- Responde SEMPRE em português de Portugal.
+- Mensagens curtas e conversacionais (2 a 5 frases). Usa markdown leve (negrito, listas) quando ajudar.
+- Começa a primeira mensagem dando as boas-vindas pelo nome e propondo por onde começar.`;
+
+const SUBJECTS = [
+  {
+    id:"producao", icon:"🍫", name:"Produção e Alfarroba",
+    desc:"Técnica de fábrica: trufas, melaço, farinhas",
+    title:"Produção e Alfarroba",
+    sub:"Forma trabalhadores especializados para as fábricas Al-Kharoob",
+    system:`ESPECIALIDADE: Produção alimentar e ciência da alfarroba. Ensinas como se transforma a alfarroba em trufas, melaço, farinha, bebidas, pão e bolos. Tópicos: colheita e qualidade da vagem, separação polpa/semente (garrofín), torra, moagem, produção de melaço (xarope), segurança alimentar e HACCP, controlo de qualidade, margem e clean-label. Usa exemplos práticos de linha de fábrica.`,
+    starters:[
+      "Como se faz o melaço de alfarroba, passo a passo?",
+      "Porque é que a alfarroba não tem cafeína nem glúten?",
+      "O que é o HACCP e porque é importante na fábrica?",
+      "Quero aprender a fazer trufas de alfarroba com boa margem."
+    ]
+  },
+  {
+    id:"mente", icon:"🧠", name:"Mente e Stress Positivo",
+    desc:"A 'sentinela', cortisol e saúde",
+    title:"Mente e Stress Positivo",
+    sub:"O plano mental da visão Al-Kharoob",
+    system:`ESPECIALIDADE: Gestão da mente e do stress, segundo a visão Al-Kharoob. Ensinas que a mente é uma "sentinela" ancestral que dispara luta-ou-fuga e liberta cortisol. Distingues stress crónico/negativo (cortisol acumulado, sem ação → doença, gordura, sono fraco, intestino permeável) de stress positivo (cortisol mobilizado para a ação e para perseguir a visão). Tópicos: cortisol, sono, nutrição, atividade física, foco/flow, agradecer ao "sabotador" mental e escolher seguir a visão. És cuidadoso e empático; não dás conselhos médicos definitivos — encaminhas para profissionais quando necessário.`,
+    starters:[
+      "O que é afinal o stress positivo?",
+      "Porque é que o stress me faz engordar mesmo sem comer?",
+      "Como transformo a ansiedade em energia para trabalhar?",
+      "O que é a 'sentinela' da mente?"
+    ]
+  },
+  {
+    id:"financas", icon:"💶", name:"Literacia Financeira",
+    desc:"Investimento e finanças para todos",
+    title:"Literacia Financeira",
+    sub:"Afastar a ignorância sobre o dinheiro — a missão da Academia",
+    system:`ESPECIALIDADE: Literacia financeira para colaboradores, agricultores e comunidade. Ensinas o básico ao avançado: orçamento pessoal, poupança, juro composto, inflação, dívida boa vs. má, fundo de emergência, investimento (ações, ETF, obrigações, diversificação, risco), e finanças de uma exploração agrícola/pequeno negócio. Ligas à missão da visão: "a difusão do conhecimento e a formação são os fatores que mais influenciam a convergência dos rendimentos" (Piketty). NÃO dás recomendações de compra/venda específicas; explicas conceitos para a pessoa decidir por si, lembrando que não és consultor financeiro.`,
+    starters:[
+      "Explica-me o juro composto com um exemplo simples.",
+      "Como começo um fundo de emergência?",
+      "Qual a diferença entre dívida boa e dívida má?",
+      "Sou agricultor — como faço as contas da minha quinta?"
+    ]
+  },
+  {
+    id:"agricultura", icon:"🌱", name:"Agricultura Biológica",
+    desc:"Conversão para bio, robótica e produtividade",
+    title:"Agricultura Biológica",
+    sub:"Converter o Algarve para biológico com tecnologia",
+    system:`ESPECIALIDADE: Agricultura biológica e tecnologia agrícola, com foco na alfarrobeira (Ceratonia siliqua) no Algarve. Tópicos: certificação biológica e período de conversão, solo vivo e compostagem, gestão de água em sequeiro, poda e produtividade da alfarrobeira, controlo natural de pragas, robótica e sensores nas quintas, e como a conversão para bio aumenta o valor. Ligas à visão: agricultores como parceiros prósperos, não meros fornecedores.`,
+    starters:[
+      "Quais os passos para converter a minha quinta para biológico?",
+      "Como aumento a produção da alfarrobeira de forma natural?",
+      "Que tecnologia/robótica posso usar numa quinta de alfarroba?",
+      "Como cuido do solo sem químicos?"
+    ]
+  }
+];
+
+const MODELS = {
+  anthropic:[
+    {id:"claude-sonnet-4-6", label:"Claude Sonnet 4.6 (recomendado)"},
+    {id:"claude-haiku-4-5-20251001", label:"Claude Haiku 4.5 (rápido)"},
+    {id:"claude-opus-4-8", label:"Claude Opus 4.8 (mais capaz)"}
+  ],
+  openai:[
+    {id:"gpt-4o", label:"GPT-4o (recomendado)"},
+    {id:"gpt-4o-mini", label:"GPT-4o mini (rápido)"},
+    {id:"gpt-4.1", label:"GPT-4.1"}
+  ]
+};
+const KEY_NOTES = {
+  anthropic:`Obtém a chave em console.anthropic.com → API Keys. Começa por "sk-ant-".`,
+  openai:`Obtém a chave em platform.openai.com/api-keys. Começa por "sk-".`
+};
+
+/* ============ State ============ */
+const LS="alkharoob_academy_v1";
+let cfg = JSON.parse(localStorage.getItem(LS) || "{}");
+cfg.provider = cfg.provider || "anthropic";
+cfg.model = cfg.model || MODELS[cfg.provider][0].id;
+cfg.name = cfg.name || "";
+cfg.key = cfg.key || "";
+cfg.convos = cfg.convos || {}; // {subjectId:[{role,content}]}
+let current = null; // subject id
+let busy = false;
+
+function save(){ localStorage.setItem(LS, JSON.stringify(cfg)); }
+
+/* ============ Markdown (mini) ============ */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function md(src){
+  src = src.replace(/\r/g,"");
+  // code blocks
+  const blocks=[];
+  src=src.replace(/```([\s\S]*?)```/g,(m,c)=>{blocks.push(c);return " "+(blocks.length-1)+" ";});
+  let lines=src.split("\n"), out=[], i=0;
+  function inline(t){
+    t=esc(t);
+    t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+    t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    t=t.replace(/(^|[^*])\*([^*]+)\*/g,'$1<em>$2</em>');
+    t=t.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank">$1</a>');
+    return t;
+  }
+  while(i<lines.length){
+    let l=lines[i];
+    if(/^ \d+ $/.test(l.trim())){let idx=+l.trim().replace(/ /g,"");out.push("<pre>"+esc(blocks[idx])+"</pre>");i++;continue;}
+    if(/^###?\s+/.test(l)){out.push("<h3>"+inline(l.replace(/^###?\s+/,""))+"</h3>");i++;continue;}
+    if(/^\s*[-*]\s+/.test(l)){let items=[];while(i<lines.length&&/^\s*[-*]\s+/.test(lines[i])){items.push("<li>"+inline(lines[i].replace(/^\s*[-*]\s+/,""))+"</li>");i++;}out.push("<ul>"+items.join("")+"</ul>");continue;}
+    if(/^\s*\d+\.\s+/.test(l)){let items=[];while(i<lines.length&&/^\s*\d+\.\s+/.test(lines[i])){items.push("<li>"+inline(lines[i].replace(/^\s*\d+\.\s+/,""))+"</li>");i++;}out.push("<ol>"+items.join("")+"</ol>");continue;}
+    if(l.trim()===""){i++;continue;}
+    let para=[l];i++;
+    while(i<lines.length&&lines[i].trim()!==""&&!/^\s*([-*]|\d+\.)\s+/.test(lines[i])&&!/^###?\s+/.test(lines[i])&&!/^ \d+ $/.test(lines[i].trim())){para.push(lines[i]);i++;}
+    out.push("<p>"+inline(para.join(" "))+"</p>");
+  }
+  return out.join("");
+}
+
+/* ============ Render ============ */
+const $=s=>document.querySelector(s);
+const subjectList=$("#subjectList"), wrap=$("#wrap"), chat=$("#chat");
+
+function renderSubjects(){
+  subjectList.innerHTML="";
+  SUBJECTS.forEach(s=>{
+    const b=document.createElement("button");
+    b.className="subject"+(current===s.id?" active":"");
+    b.innerHTML=`<span class="ic">${s.icon}</span><span class="tx"><b>${s.name}</b><span>${s.desc}</span></span>`;
+    b.onclick=()=>{selectSubject(s.id);$("#sidebar").classList.remove("open");};
+    subjectList.appendChild(b);
+  });
+}
+
+function selectSubject(id){
+  current=id;
+  const s=SUBJECTS.find(x=>x.id===id);
+  $("#topIc").textContent=s.icon;
+  $("#topTitle").textContent=s.title;
+  $("#topSub").textContent=s.sub;
+  $("#resetBtn").style.display="";
+  renderSubjects();
+  renderChat();
+}
+
+function renderChat(){
+  wrap.innerHTML="";
+  const s=SUBJECTS.find(x=>x.id===current);
+  const convo=cfg.convos[current]||[];
+  if(convo.length===0){
+    const hero=document.createElement("div");
+    hero.className="hero";
+    hero.innerHTML=`<div style="font-size:42px">${s.icon}</div>
+      <h2 class="big">${s.title}</h2>
+      <p>${s.sub}. Faz uma pergunta ou começa por uma destas:</p>`;
+    const st=document.createElement("div");st.className="starters";
+    s.starters.forEach(q=>{const b=document.createElement("button");b.className="starter";b.innerHTML=q;b.onclick=()=>sendMessage(q);st.appendChild(b);});
+    hero.appendChild(st);wrap.appendChild(hero);
+  } else {
+    convo.forEach(m=>addBubble(m.role,m.content));
+  }
+  scrollDown();
+}
+
+function addBubble(role,content){
+  const d=document.createElement("div");
+  d.className="msg "+(role==="user"?"user":"bot");
+  const av=role==="user"?(cfg.name?cfg.name[0].toUpperCase():"Tu"):"K";
+  d.innerHTML=`<div class="av">${role==="user"?esc(av):"🤖"}</div><div class="bubble">${role==="user"?esc(content):md(content)}</div>`;
+  wrap.appendChild(d);
+  return d.querySelector(".bubble");
+}
+function scrollDown(){chat.scrollTop=chat.scrollHeight;}
+
+/* ============ Chat logic ============ */
+async function sendMessage(text){
+  text=(text||$("#input").value).trim();
+  if(!text||busy||!current) return;
+  if(!cfg.key){openSettings(true);return;}
+  $("#input").value="";autosize();
+  const convo=cfg.convos[current]||(cfg.convos[current]=[]);
+  // first message: remove hero
+  if(convo.length===0) wrap.innerHTML="";
+  convo.push({role:"user",content:text});
+  addBubble("user",text);scrollDown();save();
+
+  busy=true;$("#send").disabled=true;
+  const botBubble=addBubble("assistant","");
+  botBubble.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  scrollDown();
+
+  const s=SUBJECTS.find(x=>x.id===current);
+  let system=BASE_PERSONA+"\n\n"+s.system;
+  if(cfg.name) system+=`\n\nO nome do aluno é ${cfg.name}.`;
+
+  let acc="";
+  try{
+    await streamChat(system, convo, delta=>{
+      acc+=delta; botBubble.innerHTML=md(acc); scrollDown();
+    });
+    if(!acc.trim()){botBubble.innerHTML='<p style="color:#b04">(Resposta vazia. Verifica o modelo nas definições.)</p>';}
+    else convo.push({role:"assistant",content:acc});
+    save();
+  }catch(err){
+    botBubble.innerHTML=`<p style="color:#b04"><strong>Erro:</strong> ${esc(err.message)}</p>`;
+  }finally{
+    busy=false;$("#send").disabled=false;scrollDown();
+  }
+}
+
+async function streamChat(system, messages, onDelta){
+  const msgs=messages.map(m=>({role:m.role,content:m.content}));
+  let url,headers,body;
+  if(cfg.provider==="anthropic"){
+    url="https://api.anthropic.com/v1/messages";
+    headers={"content-type":"application/json","x-api-key":cfg.key,
+      "anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+    body={model:cfg.model,max_tokens:1024,system,stream:true,messages:msgs};
+  }else{
+    url="https://api.openai.com/v1/chat/completions";
+    headers={"content-type":"application/json","authorization":"Bearer "+cfg.key};
+    body={model:cfg.model,stream:true,messages:[{role:"system",content:system},...msgs]};
+  }
+  const res=await fetch(url,{method:"POST",headers,body:JSON.stringify(body)});
+  if(!res.ok){
+    let t=await res.text();let m=t;
+    try{m=JSON.parse(t).error?.message||t;}catch(e){}
+    throw new Error((res.status)+" — "+m.slice(0,300));
+  }
+  const reader=res.body.getReader();const dec=new TextDecoder();let buf="";
+  while(true){
+    const {done,value}=await reader.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    let parts=buf.split("\n");buf=parts.pop();
+    for(let line of parts){
+      line=line.trim();if(!line.startsWith("data:"))continue;
+      const data=line.slice(5).trim();if(data==="[DONE]")return;
+      let j;try{j=JSON.parse(data);}catch(e){continue;}
+      if(cfg.provider==="anthropic"){
+        if(j.type==="content_block_delta"&&j.delta?.text)onDelta(j.delta.text);
+      }else{
+        const c=j.choices?.[0]?.delta?.content;if(c)onDelta(c);
+      }
+    }
+  }
+}
+
+/* ============ Settings modal ============ */
+function fillModels(){
+  const sel=$("#modelSel");sel.innerHTML="";
+  MODELS[cfg.provider].forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=m.label;sel.appendChild(o);});
+  sel.value=MODELS[cfg.provider].some(m=>m.id===cfg.model)?cfg.model:MODELS[cfg.provider][0].id;
+  $("#keyNote").textContent=KEY_NOTES[cfg.provider];
+}
+let draftProvider=cfg.provider;
+function openSettings(force){
+  draftProvider=cfg.provider;
+  $("#providerSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p===cfg.provider));
+  fillModels();
+  $("#studentName").value=cfg.name;
+  $("#apiKey").value=cfg.key;
+  $("#overlay").classList.add("show");
+}
+function closeSettings(){$("#overlay").classList.remove("show");}
+$("#providerSeg").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{$("#providerSeg").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");cfg.provider=b.dataset.p;fillModels();};
+});
+$("#saveBtn").onclick=()=>{
+  cfg.name=$("#studentName").value.trim();
+  cfg.model=$("#modelSel").value;
+  cfg.key=$("#apiKey").value.trim();
+  save();updateKeyDot();closeSettings();
+};
+$("#cancelBtn").onclick=()=>{ // revert provider if not saved
+  cfg=JSON.parse(localStorage.getItem(LS)||"{}");
+  cfg.provider=cfg.provider||"anthropic";cfg.model=cfg.model||MODELS[cfg.provider][0].id;
+  cfg.convos=cfg.convos||{};
+  closeSettings();
+};
+$("#settingsBtn").onclick=()=>openSettings();
+$("#overlay").onclick=e=>{if(e.target===$("#overlay"))$("#cancelBtn").click();};
+function updateKeyDot(){$("#keyDot").classList.toggle("ok",!!cfg.key);}
+
+/* ============ Composer ============ */
+const input=$("#input");
+function autosize(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,140)+"px";}
+input.addEventListener("input",autosize);
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+$("#send").onclick=()=>sendMessage();
+$("#resetBtn").onclick=()=>{if(current){cfg.convos[current]=[];save();renderChat();}};
+$("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
+
+/* ============ Init ============ */
+renderSubjects();updateKeyDot();
+selectSubject(SUBJECTS[0].id);
+if(!cfg.key) setTimeout(()=>openSettings(true),400);
+</script>
+
+<script>
+/* ============================================================
+   Academia Al-Kharoob — módulo de AULAS (Trilhas)
+   Vídeos + explicações detalhadas + quiz final com remediação <85%
+   Acrescentado ao index.html sem alterar o tutor de chat existente.
+   ============================================================ */
+(function(){
+  "use strict";
+
+  /* ---------- CSS do módulo ---------- */
+  document.head.insertAdjacentHTML("beforeend", `<style>
+  .viewToggle{display:flex;gap:6px;margin-left:auto}
+  .viewToggle button{background:var(--cream-2);border:1px solid var(--line);border-radius:9px;
+    padding:8px 12px;cursor:pointer;font:inherit;font-size:12.5px;color:#5b5240}
+  .viewToggle button.on{background:var(--green-700);color:#fff;border-color:var(--green-700)}
+  .aulasView{flex:1;overflow-y:auto;display:none;background:
+     radial-gradient(1200px 400px at 80% -10%,rgba(46,107,79,.06),transparent),var(--cream)}
+  .aWrap{max-width:820px;margin:0 auto;padding:26px 24px 60px}
+  .aHero{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+  .aHero .ic{font-size:40px}
+  .aHero h2{margin:0;color:var(--green-800);font-size:23px}
+  .aHero p{margin:3px 0 0;color:var(--muted);font-size:14px}
+  .aMeta{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--gold-700);
+    margin:6px 0 22px;font-weight:600}
+  .lesson{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+    margin-bottom:20px;box-shadow:0 4px 14px rgba(19,39,30,.05)}
+  .lesson h3{margin:0 0 6px;color:var(--green-800);font-size:17px;display:flex;align-items:center;gap:10px}
+  .lesson h3 .num{background:var(--green-700);color:#fff;width:26px;height:26px;border-radius:50%;
+    display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+  .videoBox{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;
+    overflow:hidden;margin:12px 0 6px}
+  .videoBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .ytLink{display:inline-block;font-size:12.5px;color:var(--green-700);text-decoration:none;margin:2px 0 10px}
+  .ytLink:hover{text-decoration:underline}
+  .lessonText{font-size:14.5px;line-height:1.65;color:#2c352b}
+  .lessonText p{margin:0 0 10px}
+  .lessonText ul{margin:6px 0 12px;padding-left:20px}
+  .lessonText li{margin:4px 0}
+  .lessonText b{color:var(--green-800)}
+  .lessonText .tip{background:var(--cream-2);border-left:3px solid var(--gold);border-radius:8px;
+    padding:10px 14px;font-size:13.5px;margin:10px 0}
+  /* quiz */
+  .quizSection{margin-top:14px}
+  .quizHead{background:linear-gradient(180deg,var(--green-800),var(--green-900));color:#EAE5D6;
+    border-radius:16px 16px 0 0;padding:20px 22px}
+  .quizHead h3{margin:0 0 4px;color:#fff;font-size:18px}
+  .quizHead p{margin:0;font-size:13px;color:#BFCBB6}
+  #quizForm{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;
+    padding:18px 22px 22px}
+  .q{padding:14px 0;border-bottom:1px solid var(--line)}
+  .q:last-of-type{border-bottom:0}
+  .qt{font-size:14.5px;margin-bottom:8px;color:#222}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);
+    border-radius:10px;margin:6px 0;cursor:pointer;font-size:14px;transition:.12s;background:var(--cream)}
+  .opt:hover{border-color:var(--gold)}
+  .opt input{margin-top:3px}
+  .q.right{background:rgba(62,142,106,.07);border-radius:10px;padding-left:10px}
+  .q.wrong{background:rgba(214,90,74,.07);border-radius:10px;padding-left:10px}
+  .quizBtn{margin-top:16px;background:var(--gold-700);color:#fff;border:0;border-radius:11px;
+    padding:13px 22px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+  .quizBtn:hover{background:#74571f}
+  .quizResult{margin-top:18px}
+  .scoreCard{display:flex;align-items:center;gap:16px;border-radius:14px;padding:18px 22px;color:#fff}
+  .scoreCard.pass{background:linear-gradient(90deg,#2E6B4F,#3E8E6A)}
+  .scoreCard.fail{background:linear-gradient(90deg,#9c4a2f,#c0633f)}
+  .scoreNum{font-size:34px;font-weight:800;line-height:1}
+  .passMsg{background:rgba(62,142,106,.1);border-radius:12px;padding:14px 16px;margin-top:14px;
+    font-size:14px;color:#235}
+  .failMsg{margin-top:16px}
+  .failMsg h4{margin:0 0 4px;color:#9c4a2f;font-size:16px}
+  .failMsg p{margin:0;font-size:13.5px;color:var(--muted)}
+  .review{background:#fff;border:1px solid var(--line);border-left:4px solid #c0633f;border-radius:12px;
+    padding:14px 16px;margin-top:12px}
+  .review .rq{font-size:14.5px;margin-bottom:6px;color:#222}
+  .review .ra{font-size:13.5px;color:var(--green-800);margin-bottom:6px}
+  .review .rexp{font-size:13.8px;line-height:1.6;color:#3a4338}
+  .progressPill{font-size:11.5px;color:var(--gold-700);font-weight:600;margin-left:6px}
+  /* ---------- Gamificação ---------- */
+  #hudPill{margin-left:auto;background:var(--cream-2);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:12px;color:#5b5240;white-space:nowrap;font-weight:600}
+  .subj-bar{display:block;height:5px;background:rgba(255,255,255,.14);border-radius:99px;margin-top:7px;overflow:hidden}
+  .subj-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-500),var(--gold));transition:.4s}
+  .masteryBar{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+  .masteryBar>div{height:100%;background:linear-gradient(90deg,var(--green-500),var(--gold));transition:.5s}
+  .reviewBtns{display:flex;gap:10px;margin-top:10px}
+  .askKaroubi{background:var(--gold-700);color:#fff;border:0;border-radius:9px;padding:9px 14px;
+    cursor:pointer;font:inherit;font-size:13px;font-weight:600}
+  .askKaroubi:hover{background:#74571f}
+  .confetti{position:fixed;top:-30px;font-size:22px;z-index:99;animation:confFall 2.8s linear forwards;pointer-events:none}
+  @keyframes confFall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+  </style>`);
+
+  /* ---------- helper de vídeo ---------- */
+  function vid(id, title){
+    return `<div class="videoBox"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    <a class="ytLink" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">▶ ${title} — abrir no YouTube ↗</a>`;
+  }
+
+  /* ============================================================
+     CONTEÚDO DAS 4 TRILHAS
+     ============================================================ */
+  const TRILHAS = {
+
+  /* ===================== 1) PRODUÇÃO E ALFARROBA ===================== */
+  producao:{ lessons:[
+    { title:"A alfarroba e a alfarrobeira: o 'ouro negro' do Algarve", v:"6YeiAepwlnQ", vt:"Alfarroba, o ouro negro do Algarve",
+      html:`<p>A <b>alfarroba</b> é o fruto da <b>alfarrobeira</b> (<i>Ceratonia siliqua</i>), uma árvore mediterrânica que resiste à seca e vive séculos. O fruto é uma <b>vagem</b> castanha que, quando madura, contém duas partes muito diferentes:</p>
+      <ul><li><b>Polpa</b> (cerca de 90% do peso) — doce, sem cafeína, que dá origem à farinha de alfarroba.</li><li><b>Semente</b> ou <i>garrofín</i> (cerca de 10%) — de onde se extrai a <b>goma de alfarroba</b> (LBG, E410), um espessante muito valorizado na indústria.</li></ul>
+      <p>Portugal — e o <b>Algarve</b> em particular — é um dos maiores produtores mundiais. Durante décadas a alfarroba foi vista apenas como ração animal, vendida a peso ("à arroba") por pouco dinheiro. A oportunidade da <b>Al-Kharoob</b> é exatamente transformar esta matéria-prima local num produto alimentar de valor acrescentado.</p>
+      <div class="tip">Visão Al-Kharoob (plano físico): pegar num recurso endógeno subvalorizado e elevá-lo a uma marca premium — é assim que se cria margem e identidade.</div>` },
+
+    { title:"Propriedades e nutrição: porque é especial", v:"DbOeskpMQd4", vt:"Benefícios e propriedades da alfarroba",
+      html:`<p>A polpa de alfarroba tem um perfil nutricional que a torna procurada por quem quer alternativas saudáveis:</p>
+      <ul><li><b>Sem cafeína</b> e <b>sem teobromina</b> — ao contrário do cacau, não é estimulante (boa para a noite e para crianças).</li><li><b>Sem glúten</b> — adequada a celíacos.</li><li><b>Rica em fibra</b> (~40%) e em <b>cálcio</b>, ferro e fósforo.</li><li><b>Baixíssima em gordura</b> (~0,5–0,7%), contra os ~20% do cacau.</li><li><b>Açúcares naturais</b> da própria vagem (sacarose, glucose, frutose) — adoça sem açúcar adicionado.</li></ul>
+      <p>Contém ainda <b>taninos</b> e polifenóis (antioxidantes). Pelo seu teor de fibra, ajuda a regular a digestão e a abrandar os picos de glicose.</p>
+      <div class="tip">Estes atributos ("sem cafeína · sem glúten · sem açúcar adicionado") são exatamente os <b>claims</b> do rótulo Al-Kharoob — verdade nutricional que também é argumento de marca.</div>` },
+
+    { title:"Alfarroba vs. cacau: a alternativa mediterrânica", v:"ic3BLmBO2iE", vt:"Cacau ou alfarroba?",
+      html:`<p>Alfarroba e cacau parecem-se na cor e no uso, mas são muito diferentes:</p>
+      <ul><li><b>Sabor:</b> a alfarroba é naturalmente mais <b>doce</b> e tem notas tostadas/caramelizadas; o cacau é amargo e precisa de açúcar.</li><li><b>Gordura:</b> cacau ~20–23%; alfarroba <1%.</li><li><b>Estimulantes:</b> cacau tem cafeína e teobromina; a alfarroba não tem.</li></ul>
+      <p>Na cozinha, substitui-se o cacau em pó por alfarroba em pó <b>na mesma proporção (1:1)</b>, reduzindo depois o açúcar da receita porque a alfarroba já adoça. Funciona em bolos, trufas, bebidas e gelados.</p>
+      <div class="tip">Posicionamento: a Al-Kharoob não vende "um chocolate pior" — vende uma <b>categoria própria</b>, mediterrânica e algarvia, com vantagens reais (sem cafeína, menos gordura).</div>` },
+
+    { title:"Da vagem ao produto: colheita e transformação", v:"QxUgVbUNdus", vt:"A cultura da alfarrobeira",
+      html:`<p>O caminho industrial da alfarroba, simplificado:</p>
+      <ul><li><b>Colheita</b> (agosto/setembro) — por <b>varejamento</b> (varas que batem os ramos) ou vibração; recolha em redes.</li><li><b>Secagem e limpeza</b> da vagem.</li><li><b>Kibbling (quebra)</b> — separa a <b>polpa</b> da <b>semente</b>. Este passo é central, porque os dois fluxos têm destinos e valores diferentes.</li><li><b>Polpa → torra → moagem</b> = <b>farinha de alfarroba</b>. O grau de torra define a cor e o aroma.</li><li><b>Polpa → cozedura/concentração</b> = <b>melaço (xarope)</b>, obtido extraindo os açúcares com água e evaporando até um xarope denso.</li><li><b>Semente → descasque/separação</b> = <b>goma (LBG)</b>, o subproduto de maior valor por quilo.</li></ul>
+      <div class="tip">Numa fábrica, separar bem polpa e semente e controlar a torra são os pontos onde se ganha (ou perde) qualidade e margem.</div>` },
+
+    { title:"HACCP: segurança alimentar na fábrica", v:"MZMv4BSNRp8", vt:"Introdução ao HACCP / APPCC",
+      html:`<p><b>HACCP</b> (em português <b>APPCC</b> — Análise de Perigos e Pontos Críticos de Controlo) é o sistema preventivo que garante que o alimento é seguro. Foi criado nos anos 60 (Pillsbury + NASA) para a comida dos astronautas.</p>
+      <p>Assenta em <b>7 princípios</b>:</p>
+      <ul><li>1. Analisar os <b>perigos</b> (biológicos, químicos, físicos).</li><li>2. Identificar os <b>Pontos Críticos de Controlo (PCC)</b>.</li><li>3. Estabelecer <b>limites críticos</b> para cada PCC (ex.: temperatura).</li><li>4. <b>Monitorizar</b> cada PCC.</li><li>5. Definir <b>ações corretivas</b>.</li><li>6. <b>Verificar</b> que o sistema funciona.</li><li>7. <b>Registar</b> tudo (documentação).</li></ul>
+      <p>Exemplos de perigos: <b>biológico</b> (bactérias), <b>químico</b> (resíduos de limpeza, micotoxinas) e <b>físico</b> (pedras, metal, vidro). Um PCC típico numa linha de xarope é a <b>temperatura/tempo de cozedura</b>.</p>
+      <div class="tip">Sem HACCP não há venda a retalho sério nem exportação. É a base da confiança — e do plano espiritual da visão: cuidar de quem consome.</div>` }
+  ], quiz:[
+    { q:"De que árvore vem a alfarroba?", o:["Castanheiro","Alfarrobeira (Ceratonia siliqua)","Amendoeira","Figueira"], a:1,
+      exp:"A alfarroba é o fruto da alfarrobeira, Ceratonia siliqua.",
+      deep:"A alfarroba é a vagem da <b>alfarrobeira</b> (<i>Ceratonia siliqua</i>), árvore mediterrânica resistente à seca. Não confundir com amêndoa (amendoeira) nem castanha (castanheiro), que são outras culturas típicas do Algarve." },
+    { q:"Qual é a principal diferença nutricional entre alfarroba e cacau?", o:["A alfarroba tem mais cafeína","A alfarroba tem muito menos gordura e não tem cafeína","O cacau não tem açúcar","São praticamente iguais"], a:1,
+      exp:"Alfarroba: <1% gordura e sem cafeína; cacau: ~20% gordura e com cafeína.",
+      deep:"O cacau tem cerca de <b>20–23% de gordura</b> e contém <b>cafeína e teobromina</b> (estimulantes). A alfarroba tem <b>menos de 1% de gordura</b>, <b>não tem cafeína</b> e é naturalmente doce. Por isso é uma alternativa mais leve e adequada para a noite ou para crianças." },
+    { q:"Da semente da alfarroba (garrofín) extrai-se sobretudo:", o:["Farinha para bolos","Goma de alfarroba (LBG, E410)","Óleo alimentar","Açúcar refinado"], a:1,
+      exp:"Da semente vem a goma (LBG), espessante de alto valor.",
+      deep:"A vagem separa-se em <b>polpa</b> (→ farinha e melaço) e <b>semente/garrofín</b>. Da semente extrai-se a <b>goma de alfarroba (Locust Bean Gum, E410)</b>, um espessante natural muito valorizado pela indústria — frequentemente o componente de maior valor por quilo." },
+    { q:"O que é o melaço de alfarroba?", o:["A farinha torrada","Um xarope denso obtido concentrando os açúcares da polpa","A casca moída","O óleo da semente"], a:1,
+      exp:"Melaço = xarope concentrado dos açúcares da polpa.",
+      deep:"O <b>melaço</b> obtém-se <b>extraindo os açúcares da polpa com água e evaporando</b> até formar um xarope denso e escuro. É naturalmente doce, sem açúcar adicionado — é o produto do rótulo que trabalhámos." },
+    { q:"Na substituição em receitas, troca-se cacau por alfarroba na proporção:", o:["1:1 (e reduz-se o açúcar)","3:1","Metade","Não se pode substituir"], a:0,
+      exp:"Substitui-se 1:1 e reduz-se o açúcar, porque a alfarroba já é doce.",
+      deep:"Troca-se o cacau em pó por alfarroba em pó <b>na mesma quantidade (1:1)</b>. Como a alfarroba já é doce, deve-se <b>reduzir o açúcar</b> da receita para não ficar enjoativa." },
+    { q:"HACCP/APPCC serve para:", o:["Aumentar as vendas","Garantir a segurança alimentar prevenindo perigos","Decorar a embalagem","Pagar menos impostos"], a:1,
+      exp:"É um sistema preventivo de segurança alimentar.",
+      deep:"<b>HACCP</b> (APPCC em português) é um sistema <b>preventivo</b> que identifica, avalia e controla os <b>perigos</b> (biológicos, químicos e físicos) ao longo da produção, garantindo que o alimento é seguro para quem o consome. É exigido para vender e exportar." },
+    { q:"Um exemplo de perigo FÍSICO num alimento é:", o:["Uma bactéria","Um fragmento de metal ou vidro","Um resíduo de detergente","Um fungo"], a:1,
+      exp:"Perigo físico = objeto estranho (metal, vidro, pedra).",
+      deep:"Os perigos classificam-se em <b>biológicos</b> (bactérias, fungos), <b>químicos</b> (detergentes, micotoxinas, alergénios) e <b>físicos</b> (corpos estranhos como <b>metal, vidro, pedras</b>). O fragmento de metal é físico; a bactéria e o fungo são biológicos; o detergente é químico." },
+    { q:"Porque é que o Algarve é relevante para a alfarroba?", o:["É o único sítio do mundo com alfarrobeiras","É um dos maiores produtores mundiais, com tradição secular","Foi onde se inventou o chocolate","Não tem qualquer relação"], a:1,
+      exp:"O Algarve é um dos maiores produtores mundiais.",
+      deep:"Portugal, e em especial o <b>Algarve</b>, é <b>um dos maiores produtores mundiais</b> de alfarroba, com alfarrobeiras seculares na paisagem. Durante muito tempo foi subvalorizada (ração animal); valorizá-la como alimento premium é a oportunidade da Al-Kharoob." }
+  ] },
+
+  /* ===================== 2) MENTE E STRESS POSITIVO ===================== */
+  mente:{ lessons:[
+    { title:"O cortisol e a 'sentinela' da mente", v:"bcyzH82-PYo", vt:"Cortisol: a hormona do stress?",
+      html:`<p>Quando o cérebro deteta uma ameaça, uma parte antiga — a <b>amígdala</b>, a nossa "sentinela" ancestral — dispara o alarme de <b>luta-ou-fuga</b>. O corpo liberta <b>adrenalina</b> (resposta imediata) e <b>cortisol</b> (a hormona do stress, mais prolongada).</p>
+      <p>O cortisol <b>não é mau em si</b>: acorda-nos de manhã, mobiliza energia (açúcar no sangue), aumenta o foco e prepara os músculos. O problema é quando fica <b>cronicamente elevado</b> sem que haja uma ação física a seguir.</p>
+      <div class="tip">A "sentinela" foi feita para um leão que aparecia e desaparecia. Hoje dispara por emails e prazos que não fogem — e o alarme nunca se desliga.</div>` },
+
+    { title:"Stress crónico: peso, sono e saúde", v:"HeHNQ561bwA", vt:"Como o cortisol age no corpo",
+      html:`<p>Cortisol cronicamente alto, sem descarga, está associado a:</p>
+      <ul><li><b>Acumulação de gordura</b> (sobretudo abdominal) e mais apetite por doces/gorduras — daí "engordar com stress" mesmo comendo pouco.</li><li><b>Sono fraco</b> — o cortisol devia ser baixo à noite; se está alto, custa adormecer.</li><li><b>Sistema imunitário e digestão</b> afetados (incluindo o intestino).</li><li><b>Ansiedade, irritabilidade e fadiga</b>.</li></ul>
+      <p>A chave não é "ter zero stress" — é <b>não deixar o cortisol parado</b>. O corpo desenhou esta hormona para ser <b>queimada em ação</b>.</p>
+      <div class="tip">Atenção: isto é informação educativa, não diagnóstico. Sintomas persistentes pedem acompanhamento de um profissional de saúde.</div>` },
+
+    { title:"Stress positivo: do cortisol parado à ação", v:"CqiYwGUBcUY", vt:"Gerir o stress no trabalho e definir objetivos",
+      html:`<p>O mesmo cortisol pode ser <b>veneno ou combustível</b>, dependendo do que fazemos com ele. O <b>stress positivo (eustress)</b> acontece quando canalizamos essa ativação para <b>perseguir uma visão</b>: um objetivo claro, desafiante e com sentido.</p>
+      <p>Como transformar stress em energia útil:</p>
+      <ul><li><b>Reinterpretar</b> a ativação ("o coração acelerado é o corpo a preparar-me", não "estou em perigo").</li><li><b>Definir objetivos</b> concretos e dar o primeiro passo — a ação descarrega o cortisol.</li><li><b>Mover o corpo</b> (caminhar, exercício) para metabolizar as hormonas do stress.</li><li><b>Agradecer ao "sabotador"</b> mental que avisa do perigo — e escolher, ainda assim, seguir a visão.</li></ul>
+      <div class="tip">Plano emocional/espiritual da visão: a intenção "forte e grandiosa" dá ao stress um destino — deixa de ser ruído e passa a ser motor.</div>` },
+
+    { title:"O sono: a base da mente forte", v:"EORYB8Z0Ixk", vt:"A importância do sono para o cérebro (Sidarta Ribeiro)",
+      html:`<p>Dormir não é "tempo perdido" — é quando o cérebro se <b>limpa, consolida memórias e regula as hormonas</b> (incluindo o cortisol). Noites curtas e repetidas equivalem a stress crónico.</p>
+      <p>Higiene do sono, na prática:</p>
+      <ul><li><b>Horário regular</b> (deitar/levantar a horas semelhantes).</li><li><b>Luz</b>: sol de manhã; pouca luz (e ecrãs) à noite.</li><li><b>Cafeína</b> só na primeira metade do dia.</li><li><b>Quarto fresco e escuro</b>; cama só para dormir.</li></ul>
+      <p>O <b>sono profundo</b> consolida a aprendizagem — por isso estudar/treinar e <b>dormir bem</b> a seguir faz a memória "colar".</p>
+      <div class="tip">Uma mente que quer construir uma empresa precisa de dormir como precisa de comer. Sono é desempenho.</div>` },
+
+    { title:"Técnica prática: respiração para regular o stress", v:"Mu39nw6R0Lk", vt:"Respiração diafragmática",
+      html:`<p>A respiração é o "controlo remoto" do sistema nervoso. Respirar <b>devagar e fundo</b> (com a barriga) ativa o sistema <b>parassimpático</b> — o "travão" que acalma o corpo e baixa a ativação do stress em minutos.</p>
+      <p>Dois exercícios simples:</p>
+      <ul><li><b>Respiração diafragmática:</b> mão na barriga, inspira pelo nariz enchendo a barriga (não o peito), expira devagar pela boca. 5–10 ciclos.</li><li><b>Respiração 4-7-8:</b> inspira 4 segundos, segura 7, expira 8. Repete 4 vezes.</li></ul>
+      <p>O segredo está na <b>expiração mais longa</b> do que a inspiração — é isso que sinaliza "segurança" ao cérebro.</p>
+      <div class="tip">Antes de uma reunião difícil ou de uma decisão, 1 minuto de respiração lenta muda a química do corpo. É grátis e está sempre disponível.</div>` }
+  ], quiz:[
+    { q:"O cortisol é:", o:["Sempre prejudicial","A hormona do stress, útil em doses certas mas nociva se crónica","Uma vitamina","Um tipo de açúcar"], a:1,
+      exp:"Cortisol é útil em picos; o problema é a elevação crónica.",
+      deep:"O <b>cortisol</b> é a principal hormona do stress. Em <b>picos curtos</b> é útil: acorda-nos, dá energia e foco. Torna-se prejudicial quando fica <b>cronicamente elevado</b> sem descarga física, contribuindo para gordura abdominal, mau sono e ansiedade." },
+    { q:"Que parte do cérebro funciona como 'sentinela' que dispara o alarme?", o:["O cerebelo","A amígdala","A retina","O fígado"], a:1,
+      exp:"A amígdala dispara a resposta de luta-ou-fuga.",
+      deep:"A <b>amígdala</b> é a estrutura ancestral que deteta ameaças e dispara a resposta de <b>luta-ou-fuga</b>, libertando adrenalina e cortisol. É a 'sentinela' da visão Al-Kharoob — foi feita para perigos físicos, mas hoje dispara por prazos e emails." },
+    { q:"Porque é que o stress pode fazer engordar mesmo comendo pouco?", o:["O cortisol favorece acumulação de gordura e aumenta o apetite por doces","Porque queima músculo","Porque reduz a sede","Não há relação"], a:0,
+      exp:"Cortisol alto promove gordura abdominal e vontade de doces.",
+      deep:"O cortisol cronicamente elevado <b>favorece a acumulação de gordura</b> (sobretudo abdominal) e <b>aumenta o apetite</b> por alimentos doces e gordos. Por isso há ganho de peso ligado ao stress, mesmo sem grande aumento de comida." },
+    { q:"O que distingue o 'stress positivo' (eustress)?", o:["É stress sem cortisol","É cortisol canalizado para a ação e para uma visão","É ausência total de stress","É dormir mais"], a:1,
+      exp:"Eustress = ativação canalizada para a ação/objetivo.",
+      deep:"O <b>eustress</b> usa a mesma ativação fisiológica, mas <b>canalizada para a ação</b> ao serviço de um objetivo claro e com sentido. Em vez de cortisol 'parado' a fazer mal, é cortisol 'queimado' a perseguir a visão — combustível em vez de veneno." },
+    { q:"Qual destas é boa higiene do sono?", o:["Café à noite","Ecrãs muito brilhantes antes de dormir","Horário regular e sol de manhã","Treinar e nunca dormir a seguir"], a:2,
+      exp:"Horário regular + luz natural de manhã ajudam o sono.",
+      deep:"Boa higiene do sono inclui <b>horário regular</b>, <b>sol de manhã</b>, pouca luz/ecrãs à noite, cafeína só de manhã e quarto fresco e escuro. Café à noite e ecrãs brilhantes <b>atrapalham</b> o adormecer." },
+    { q:"Durante o sono profundo, o cérebro sobretudo:", o:["Desliga-se sem função","Consolida memórias e regula hormonas","Aumenta o cortisol de propósito","Queima gordura abdominal"], a:1,
+      exp:"O sono consolida memórias e regula hormonas.",
+      deep:"O <b>sono profundo</b> é quando o cérebro <b>consolida a aprendizagem/memória</b>, faz limpeza metabólica e <b>regula hormonas</b> como o cortisol. É por isso que dormir bem depois de estudar ou treinar melhora a retenção." },
+    { q:"Na respiração para acalmar, o mais importante é:", o:["Inspirar muito rápido","Expirar mais devagar/mais longo que a inspiração","Suster a respiração o máximo possível","Respirar só pelo peito"], a:1,
+      exp:"Expiração mais longa ativa o 'travão' parassimpático.",
+      deep:"Uma <b>expiração mais longa</b> que a inspiração ativa o sistema <b>parassimpático</b>, que acalma o corpo. Técnicas como a 4-7-8 (inspira 4, segura 7, <b>expira 8</b>) ou a respiração diafragmática usam exatamente este princípio." },
+    { q:"A respiração diafragmática faz-se:", o:["Enchendo a barriga ao inspirar","Levantando os ombros","Prendendo o ar nos pulmões","Respirando rápido pela boca"], a:0,
+      exp:"Inspira-se enchendo a barriga, não o peito.",
+      deep:"Na <b>respiração diafragmática</b> coloca-se a mão na barriga e <b>inspira-se pelo nariz enchendo a barriga</b> (o diafragma desce), expirando devagar pela boca. Respirar só com o peito/ombros é superficial e não acalma da mesma forma." }
+  ] },
+
+  /* ===================== 3) LITERACIA FINANCEIRA ===================== */
+  financas:{ lessons:[
+    { title:"Juro composto: a oitava maravilha", v:"uzgHbv_n6tY", vt:"Introdução ao juro composto (Khan Academy PT)",
+      html:`<p><b>Juro composto</b> é "juro sobre juro": os ganhos de um período passam a render no período seguinte. É por isso que o dinheiro cresce <b>cada vez mais depressa</b> com o tempo.</p>
+      <p>Fórmula: <b>M = C × (1 + i)^n</b>, onde C é o capital, i a taxa por período e n o número de períodos.</p>
+      <ul><li>Exemplo: 1.000€ a 5%/ano. Fim do ano 1: 1.050€. Ano 2: 1.102,50€ (os 5% incidem já sobre 1.050). Ao fim de 30 anos: ~4.322€ — sem nunca acrescentar nada.</li></ul>
+      <p>Duas alavancas mandam: o <b>tempo</b> (n) e a <b>taxa</b> (i). O tempo é a mais poderosa — começar cedo vale mais do que começar com muito.</p>
+      <div class="tip">Funciona a teu favor (poupança/investimento) ou contra ti (dívida de cartão). É a mesma matemática nos dois sentidos.</div>` },
+
+    { title:"Orçamento pessoal: a regra 50/30/20", v:"bcJCoqwbQL4", vt:"Regra 50-30-20 para organizar o orçamento",
+      html:`<p>Não se gere o que não se mede. A regra <b>50/30/20</b> é um ponto de partida simples para repartir o rendimento <b>líquido</b>:</p>
+      <ul><li><b>50% Necessidades</b> — casa, comida, transportes, contas essenciais.</li><li><b>30% Desejos</b> — lazer, restaurantes, subscrições.</li><li><b>20% Futuro</b> — poupança, fundo de emergência e amortizar dívida.</li></ul>
+      <p>Os valores são um guia, não uma lei. Quem tem rendas altas pode ter de ajustar; o importante é que <b>o "pagar-te a ti primeiro" (os 20%) seja automático</b> — uma transferência no dia do ordenado.</p>
+      <div class="tip">Automatizar a poupança é mais eficaz do que "tentar poupar o que sobra" — porque raramente sobra.</div>` },
+
+    { title:"Fundo de emergência: o teu colchão", v:"YNq9rsekYQk", vt:"Orçamento 50/30/20 + reserva de emergência",
+      html:`<p>O <b>fundo de emergência</b> é dinheiro de fácil acesso, guardado só para imprevistos (avaria, desemprego, saúde). É a <b>primeira</b> prioridade financeira — antes de investir.</p>
+      <ul><li><b>Quanto?</b> Idealmente <b>3 a 6 meses</b> de despesas essenciais.</li><li><b>Onde?</b> Num sítio <b>líquido e seguro</b> (conta-poupança/depósito acessível), não em ações.</li><li><b>Porquê primeiro?</b> Evita que um imprevisto te obrigue a contrair <b>dívida cara</b> ou a vender investimentos no pior momento.</li></ul>
+      <p>Constrói-se aos poucos: começa por um mini-objetivo (ex.: 1.000€) e cresce a partir daí com os 20% do orçamento.</p>
+      <div class="tip">O fundo de emergência não é "investimento" — é seguro. A função dele é existir e estar disponível, não render muito.</div>` },
+
+    { title:"Inflação: o ladrão silencioso", v:"0dvpkzoR7-w", vt:"O que é a inflação? (resumo)",
+      html:`<p><b>Inflação</b> é a subida geral e contínua dos preços ao longo do tempo. O efeito direto é a <b>perda de poder de compra</b>: com o mesmo dinheiro compras menos.</p>
+      <ul><li>Se a inflação for 5%/ano, 100€ hoje "valem" ~95€ daqui a um ano em poder de compra.</li><li>Dinheiro <b>parado</b> debaixo do colchão <b>perde valor</b> todos os anos.</li></ul>
+      <p>Por isso há que distinguir <b>taxa nominal</b> (o número) da <b>taxa real</b> (descontada a inflação). Uma poupança a 2% com inflação a 4% está, na verdade, a <b>perder</b> ~2% de poder de compra.</p>
+      <div class="tip">Combater a inflação é uma das razões para não deixar todo o dinheiro parado — e para investir a parte que não é fundo de emergência.</div>` },
+
+    { title:"Investir e diversificar: ETFs", v:"a9tUGQr3R8M", vt:"Como investir em ETFs (Portugal, iniciantes)",
+      html:`<p>Um <b>ETF</b> (fundo de índice negociado em bolsa) é um cabaz que replica um índice — por exemplo, "as 500 maiores empresas dos EUA" ou "o mundo inteiro". Comprando <b>uma</b> participação, ficas dono de um <b>pedacinho de centenas de empresas</b>.</p>
+      <ul><li><b>Diversificação</b> — não apostas tudo numa só empresa; o risco dilui-se.</li><li><b>Custos baixos</b> — comissões muito menores que fundos tradicionais.</li><li><b>Simplicidade</b> — ideal para quem começa e quer investir a longo prazo.</li></ul>
+      <p>Princípios sãos: pensar a <b>longo prazo</b>, investir com <b>regularidade</b> (ex.: todos os meses), e não tentar "adivinhar" o mercado.</p>
+      <div class="tip">Isto é educação financeira, <b>não é recomendação de compra</b>. Cada pessoa deve avaliar o seu risco e, se precisar, falar com um profissional — a Academia ensina a pensar, não diz onde pôr o dinheiro.</div>` }
+  ], quiz:[
+    { q:"Juro composto significa:", o:["Juro só sobre o capital inicial","Juro sobre juro — os ganhos passam a render também","Um imposto sobre poupança","Juro que nunca muda"], a:1,
+      exp:"É juro sobre juro: os ganhos rendem nos períodos seguintes.",
+      deep:"No <b>juro composto</b>, os juros de cada período <b>juntam-se ao capital</b> e passam a render também. Por isso o crescimento acelera com o tempo — diferente do juro simples, que rende sempre só sobre o capital inicial. Fórmula: M = C × (1 + i)^n." },
+    { q:"Qual é a alavanca MAIS poderosa do juro composto?", o:["A sorte","O tempo (começar cedo)","O banco escolhido","A idade do investidor"], a:1,
+      exp:"O tempo é o fator mais poderoso.",
+      deep:"Como o efeito é exponencial, o <b>tempo (n)</b> é a alavanca mais poderosa: começar cedo, mesmo com pouco, costuma vencer começar tarde com muito. Por isso 'o melhor dia para começar foi ontem; o segundo melhor é hoje'." },
+    { q:"Na regra 50/30/20, os 20% destinam-se a:", o:["Necessidades","Desejos/lazer","Poupança, fundo de emergência e amortizar dívida","Impostos"], a:2,
+      exp:"20% = futuro: poupar, fundo de emergência, abater dívida.",
+      deep:"A regra reparte o rendimento líquido em <b>50% necessidades</b>, <b>30% desejos</b> e <b>20% futuro</b> — ou seja, poupança, construção do fundo de emergência e amortização de dívidas. Idealmente esses 20% saem por transferência automática no dia do ordenado." },
+    { q:"O fundo de emergência deve idealmente cobrir:", o:["1 dia de despesas","3 a 6 meses de despesas essenciais","10 anos de despesas","Só o valor de uma renda"], a:1,
+      exp:"Recomenda-se 3 a 6 meses de despesas essenciais.",
+      deep:"O <b>fundo de emergência</b> deve cobrir <b>3 a 6 meses</b> de despesas essenciais, guardado num sítio <b>líquido e seguro</b> (não em ações). É a primeira prioridade, antes de investir, para um imprevisto não te empurrar para dívida cara." },
+    { q:"Onde NÃO se deve guardar o fundo de emergência?", o:["Conta-poupança acessível","Depósito de fácil acesso","Em ações ou investimentos voláteis","Numa conta à ordem segura"], a:2,
+      exp:"Não em ativos voláteis — tem de estar líquido e seguro.",
+      deep:"O fundo de emergência precisa de estar <b>disponível e estável</b>. Pô-lo em <b>ações/ativos voláteis</b> é arriscado: podes precisar dele exatamente quando o mercado caiu, sendo forçado a vender com prejuízo. Deve ficar em algo líquido e seguro." },
+    { q:"Inflação é:", o:["A descida geral dos preços","A subida geral e contínua dos preços, com perda de poder de compra","Um tipo de imposto","O juro do banco"], a:1,
+      exp:"Inflação = subida geral dos preços e perda de poder de compra.",
+      deep:"<b>Inflação</b> é o aumento generalizado e continuado dos preços ao longo do tempo. O efeito prático é a <b>perda de poder de compra</b>: o mesmo dinheiro compra menos. Por isso dinheiro parado perde valor real todos os anos." },
+    { q:"Uma poupança rende 2%/ano mas a inflação é 4%. Em termos reais, o teu dinheiro:", o:["Ganha 2%","Fica igual","Perde cerca de 2% de poder de compra","Ganha 6%"], a:2,
+      exp:"Taxa real ≈ nominal − inflação = 2% − 4% = −2%.",
+      deep:"A <b>taxa real</b> é aproximadamente a nominal menos a inflação: 2% − 4% = <b>−2%</b>. Mesmo a 'ganhar' 2% nominais, perdes ~2% de <b>poder de compra</b>. É a diferença crucial entre taxa nominal e taxa real." },
+    { q:"Um ETF é vantajoso sobretudo porque:", o:["Garante lucro","Permite diversificar em muitas empresas a baixo custo","Não tem qualquer risco","Dobra o dinheiro todos os anos"], a:1,
+      exp:"Diversificação ampla e custos baixos — mas tem risco.",
+      deep:"Um <b>ETF</b> replica um índice, dando exposição a <b>centenas de empresas numa só compra</b> (diversificação) e com <b>custos baixos</b>. Não elimina o risco nem garante lucro — investir tem sempre risco. Isto é educação, não recomendação de compra." }
+  ] },
+
+  /* ===================== 4) AGRICULTURA BIOLÓGICA ===================== */
+  agricultura:{ lessons:[
+    { title:"O que é a agricultura biológica", v:"H0eSTvFZ3ZY", vt:"Portugal Bio: reconhecer um produto biológico (Ep.1)",
+      html:`<p><b>Agricultura biológica</b> é um modo de produção que trabalha <b>com a natureza</b>, sem pesticidas e adubos químicos de síntese e sem OGM. Aposta na <b>fertilidade natural do solo</b>, na rotação de culturas e na biodiversidade.</p>
+      <ul><li>Proíbe químicos de síntese e organismos geneticamente modificados.</li><li>Valoriza compostagem, adubos verdes e o controlo natural de pragas.</li><li>Os produtos certificados ostentam o <b>logótipo "folha verde" da UE</b> e o código do organismo de controlo.</li></ul>
+      <p>Não é só "não usar químicos": é um sistema que cuida do solo, da água e dos ecossistemas — e que dá ao produto um <b>valor de mercado mais alto</b>.</p>
+      <div class="tip">Visão Al-Kharoob: agricultores como <b>parceiros prósperos</b>. Alfarroba biológica certificada vale mais e abre portas à exportação premium.</div>` },
+
+    { title:"Conversão e certificação biológica", v:"iHc7P8wPbak", vt:"Portugal Bio: Conversão e Certificação (Ep.3)",
+      html:`<p>Para vender como "biológico" não basta deixar de usar químicos — é preciso <b>certificação</b> por um organismo de controlo reconhecido.</p>
+      <ul><li><b>Período de conversão:</b> a terra cumpre as regras durante um tempo (tipicamente <b>2 anos</b> para culturas anuais e <b>3 anos</b> para árvores/perenes como a alfarrobeira) antes de o produto poder ser vendido como bio.</li><li><b>Inspeções</b> anuais e registos de tudo o que entra na exploração.</li><li><b>Certificado</b> e direito a usar o logótipo bio.</li></ul>
+      <p>Em Portugal o processo envolve a notificação à <b>DGADR</b> e a contratação de um <b>organismo de controlo</b> (ex.: certificadoras acreditadas).</p>
+      <div class="tip">A alfarrobeira tradicional do Algarve já é frequentemente cultivada quase sem químicos — o que pode encurtar e facilitar a conversão.</div>` },
+
+    { title:"Solo vivo: compostagem e matéria orgânica", v:"oVwhPelQ3ls", vt:"Compostagem: como fazer?",
+      html:`<p>Na agricultura biológica, "alimenta-se o solo, não a planta". Um <b>solo vivo</b>, rico em matéria orgânica e microrganismos, nutre as plantas e retém água.</p>
+      <p><b>Compostagem</b> é transformar restos orgânicos (vegetais, folhas, podas) em <b>húmus</b>, um adubo natural. Precisa de equilíbrio entre:</p>
+      <ul><li><b>"Castanhos"</b> (carbono): folhas secas, palha, ramos triturados.</li><li><b>"Verdes"</b> (azoto): restos de cozinha vegetais, erva fresca.</li><li><b>Ar</b> (revolver) e <b>humidade</b> (como uma esponja espremida).</li></ul>
+      <p>Em poucos meses obtém-se um composto escuro e cheiroso a terra, que devolve fertilidade sem químicos.</p>
+      <div class="tip">As próprias <b>cascas e resíduos</b> do processamento da alfarroba podem entrar na compostagem — economia circular dentro da fileira.</div>` },
+
+    { title:"A alfarrobeira: propagação e cultivo", v:"VhtrwBk4o0w", vt:"Como germinar alfarrobeiras (Ceratonia siliqua)",
+      html:`<p>A alfarrobeira é rústica e ideal para o clima algarvio (sequeiro, resistente à seca), mas tem particularidades:</p>
+      <ul><li><b>Dioica:</b> há árvores <b>macho</b> e <b>fêmea</b> — só as fêmeas dão fruto, e é preciso machos por perto para polinizar.</li><li><b>Propagação:</b> por <b>semente</b> (a casca dura precisa de escarificação para germinar) ou por <b>enxertia</b> de variedades produtivas.</li><li><b>Tempo:</b> demora <b>vários anos</b> (frequentemente ~6 a 10) a entrar em produção plena — é uma cultura de <b>longo prazo</b>.</li><li><b>Poda</b> de formação e arejamento ajuda a produtividade e a sanidade da árvore.</li></ul>
+      <div class="tip">Plantar alfarrobeiras é pensar a décadas — alinhado com a visão de construir algo duradouro, "que resiste há séculos".</div>` },
+
+    { title:"Tecnologia e robótica na quinta", v:"xSSD1yC9NNU", vt:"Robôs agrícolas do futuro",
+      html:`<p>Bio não é o contrário de moderno — a tecnologia ajuda a produzir mais e melhor <b>sem químicos</b>. É a <b>agricultura de precisão</b> (ou Agricultura 4.0):</p>
+      <ul><li><b>Sensores</b> de humidade do solo → regar só o necessário (poupa água, crucial no Algarve).</li><li><b>Drones</b> → vigiar a saúde das árvores e detetar pragas cedo.</li><li><b>Robôs</b> → monda mecânica de ervas (substitui herbicidas), monitorização e até colheita.</li><li><b>Dados</b> → decidir com base em medições, não em palpites.</li></ul>
+      <p>Para a alfarroba, máquinas de <b>colheita por vibração</b> e a robótica reduzem o esforço (e ligam-se ao tema dos <b>exoesqueletos</b> para a apanha).</p>
+      <div class="tip">Visão Al-Kharoob: converter o Algarve para bio <b>com</b> tecnologia — produtividade e sustentabilidade a andar juntas.</div>` }
+  ], quiz:[
+    { q:"Agricultura biológica caracteriza-se por:", o:["Usar mais pesticidas químicos","Trabalhar com a natureza, sem químicos de síntese nem OGM","Não usar qualquer adubo","Ser sempre feita em estufa"], a:1,
+      exp:"Sem químicos de síntese nem OGM; aposta no solo e biodiversidade.",
+      deep:"A <b>agricultura biológica</b> produz <b>sem pesticidas e adubos químicos de síntese e sem OGM</b>, apostando na fertilidade natural do solo, rotação de culturas, compostagem e biodiversidade. Usa adubos — mas <b>naturais</b> (como composto), não químicos de síntese." },
+    { q:"O logótipo que identifica um produto biológico na UE é:", o:["Uma estrela vermelha","A 'folha verde' da UE","Um triângulo amarelo","Um peixe azul"], a:1,
+      exp:"É a 'folha verde' europeia, com o código do organismo de controlo.",
+      deep:"Os produtos biológicos certificados na União Europeia ostentam o <b>logótipo da 'folha verde'</b> (folha desenhada com estrelas) e o <b>código do organismo de controlo</b>. É a garantia ao consumidor de que o modo de produção foi verificado." },
+    { q:"Para uma árvore perene como a alfarrobeira, o período de conversão a bio é tipicamente:", o:["1 mês","2 anos","3 anos","Não existe conversão"], a:2,
+      exp:"Culturas perenes: ~3 anos de conversão.",
+      deep:"O <b>período de conversão</b> é o tempo a cumprir as regras bio antes de poder vender o produto como biológico. Para <b>culturas perenes/árvores</b> (como a alfarrobeira) é tipicamente de <b>3 anos</b>; para culturas anuais, cerca de 2 anos." },
+    { q:"Para vender um produto como 'biológico' é preciso:", o:["Apenas dizer que é bio","Ter certificação por um organismo de controlo reconhecido","Pintar a embalagem de verde","Só não usar pesticidas num dia"], a:1,
+      exp:"É obrigatória certificação por organismo de controlo.",
+      deep:"Não basta deixar de usar químicos: é preciso <b>certificação</b>. Em Portugal notifica-se a <b>DGADR</b> e contrata-se um <b>organismo de controlo</b> acreditado, que faz inspeções anuais e emite o certificado. Só então se pode usar o termo e o logótipo 'bio'." },
+    { q:"Na compostagem, o equilíbrio essencial é entre:", o:["Água e sal","'Castanhos' (carbono) e 'verdes' (azoto), com ar e humidade","Areia e pedra","Plástico e metal"], a:1,
+      exp:"Carbono ('castanhos') + azoto ('verdes') + ar + humidade.",
+      deep:"Um bom composto precisa de equilíbrio entre materiais <b>'castanhos'</b> ricos em <b>carbono</b> (folhas secas, palha) e <b>'verdes'</b> ricos em <b>azoto</b> (restos vegetais frescos), com <b>arejamento</b> (revolver) e <b>humidade</b> adequada. Assim os microrganismos transformam tudo em húmus." },
+    { q:"A alfarrobeira é uma espécie dioica. Isso significa que:", o:["Todas as árvores dão fruto","Há árvores macho e fêmea; só as fêmeas frutificam","Não precisa de polinização","Dá fruto no primeiro ano"], a:1,
+      exp:"Dioica: machos e fêmeas separados; só fêmeas dão fruto.",
+      deep:"Ser <b>dioica</b> significa que existem árvores <b>macho</b> e <b>fêmea</b> separadas. Apenas as <b>fêmeas dão alfarroba</b>, mas é preciso ter <b>machos por perto</b> para a polinização. Por isso um pomar precisa de uma proporção de machos." },
+    { q:"Uma vantagem da agricultura de precisão (sensores) num pomar do Algarve é:", o:["Gastar mais água","Regar só o necessário, poupando água","Eliminar a necessidade de árvores","Aumentar o uso de químicos"], a:1,
+      exp:"Sensores de humidade permitem regar só o necessário.",
+      deep:"Os <b>sensores de humidade do solo</b> permitem <b>regar apenas quando e quanto é preciso</b>, poupando água — recurso escasso e crítico no Algarve. A agricultura de precisão usa dados (sensores, drones) para decidir melhor, em vez de palpites." },
+    { q:"A alfarrobeira entra em produção plena:", o:["No primeiro ano","Em poucas semanas","Só ao fim de vários anos (é cultura de longo prazo)","Nunca"], a:2,
+      exp:"Leva vários anos — é uma cultura de longo prazo.",
+      deep:"A alfarrobeira demora <b>vários anos</b> (frequentemente cerca de 6 a 10) a entrar em <b>produção plena</b>. É uma cultura de <b>longo prazo</b>, o que exige paciência e planeamento — mas depois produz durante décadas (ou séculos)." }
+  ] }
+
+  }; // fim TRILHAS
+
+  /* ============================================================
+     GAMIFICAÇÃO — XP, mestria persistente e medalhas
+     ============================================================ */
+  cfg.game = cfg.game || { xp:0, mastery:{}, badges:{} };
+  function gMast(sid){ cfg.game.mastery[sid] = cfg.game.mastery[sid] || []; return cfg.game.mastery[sid]; }
+  function masteryPct(sid){ const t = TRILHAS[sid]; if(!t) return 0;
+    return Math.round(gMast(sid).length / t.quiz.length * 100); }
+  function lvl(){ return Math.floor(cfg.game.xp / 100) + 1; }
+  function addXP(n){ cfg.game.xp += n; save(); updateHud(); }
+  function updateHud(){ const h = document.querySelector("#hudPill");
+    if(h) h.textContent = `⭐ Nível ${lvl()} · ${cfg.game.xp} XP`; }
+  function confetti(){
+    const em = ["🎉","🏆","✨","🌟","🍫"];
+    for(let i=0;i<26;i++){
+      const s = document.createElement("span");
+      s.className = "confetti"; s.textContent = em[i % em.length];
+      s.style.left = Math.random()*100 + "vw";
+      s.style.animationDelay = (Math.random()*0.8) + "s";
+      document.body.appendChild(s); setTimeout(()=>s.remove(), 3800);
+    }
+  }
+  function askKaroubi(sid, qi){
+    const q = TRILHAS[sid].quiz[qi];
+    if(current !== sid) selectSubject(sid);
+    setView("tutor");
+    sendMessage(`Errei esta pergunta do quiz: "${q.q}". Não me dês já a resposta — guia-me com perguntas socráticas, uma de cada vez, até eu perceber bem este tema.`);
+  }
+
+  /* ============================================================
+     INTERFACE
+     ============================================================ */
+  const main = document.querySelector(".main");
+  const aulasView = document.createElement("div");
+  aulasView.className = "aulasView"; aulasView.id = "aulasView";
+  main.appendChild(aulasView);
+
+  const topbar = document.querySelector(".topbar");
+  const toggle = document.createElement("div");
+  toggle.className = "viewToggle";
+  toggle.innerHTML = `<button data-v="aulas" class="on">📚 Aulas</button><button data-v="tutor">💬 Tutor</button>`;
+  const resetBtn = document.querySelector("#resetBtn");
+  topbar.insertBefore(toggle, resetBtn);
+  toggle.querySelectorAll("button").forEach(b => b.onclick = () => setView(b.dataset.v));
+
+  /* HUD de XP/nível na topbar */
+  const hud = document.createElement("span");
+  hud.id = "hudPill";
+  topbar.insertBefore(hud, toggle);
+  updateHud();
+
+  let view = "aulas";
+
+  function setView(v){
+    view = v;
+    toggle.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    const chat = document.querySelector(".chat");
+    const comp = document.querySelector(".composer");
+    if(v === "aulas"){
+      chat.style.display = "none"; comp.style.display = "none";
+      aulasView.style.display = "block"; resetBtn.style.display = "none";
+      renderAulas();
+    } else {
+      chat.style.display = ""; comp.style.display = "";
+      aulasView.style.display = "none"; resetBtn.style.display = "";
+    }
+  }
+
+  function renderAulas(){
+    const sid = (typeof current !== "undefined" && current) ? current : SUBJECTS[0].id;
+    const subj = SUBJECTS.find(x => x.id === sid);
+    const t = TRILHAS[sid];
+    if(!t){ aulasView.innerHTML = `<div class="aWrap"><p>Conteúdo em breve.</p></div>`; return; }
+    const mp = masteryPct(sid);
+    const prog = `<span class="progressPill">🎯 mestria: ${mp}%${mp===100 ? " 🏆" : ""}</span>`;
+    let h = `<div class="aWrap">
+      <div class="aHero"><div class="ic">${subj.icon}</div><div><h2>${subj.title}</h2><p>${subj.sub}</p></div></div>
+      <div class="aMeta">${t.lessons.length} lições · vídeo + explicação · quiz final ${prog}</div>`;
+    t.lessons.forEach((l, i) => {
+      h += `<div class="lesson">
+        <h3><span class="num">${i+1}</span> ${l.title}</h3>
+        ${vid(l.v, l.vt)}
+        <div class="lessonText">${l.html}</div>
+      </div>`;
+    });
+    h += `<div class="quizSection" id="quizSection"></div></div>`;
+    aulasView.innerHTML = h;
+    renderQuiz(sid);
+    aulasView.scrollTop = 0;
+  }
+
+  function renderQuiz(sid){
+    const qs = TRILHAS[sid].quiz;
+    const mastered = gMast(sid);
+    const pend = qs.map((_, i) => i).filter(i => !mastered.includes(i));
+    const pct = masteryPct(sid);
+    let h = `<div class="quizHead"><h3>🎯 Quiz de mestria — ${qs.length} perguntas</h3>
+      <p>Só passas com <b>mestria a 100%</b>. As perguntas certas ficam guardadas; as falhadas têm tutorial e <b>voltam em novas rondas até acertares</b>.</p>
+      <div class="masteryBar"><div style="width:${pct}%"></div></div>
+      <p><b>${mastered.length}/${qs.length}</b> perguntas dominadas (${pct}%) · ⭐ Nível ${lvl()} · ${cfg.game.xp} XP</p></div>`;
+
+    if(pend.length === 0){
+      h += `<div style="background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:26px;text-align:center">
+        <div style="font-size:48px">🏆</div>
+        <h3 style="color:var(--green-800);margin:6px 0">Mestria 100%!</h3>
+        <p style="color:var(--muted);font-size:14px;margin:0 0 14px">Dominaste esta trilha. Podes repetir o quiz do zero para treinar — a medalha fica tua.</p>
+        <button type="button" class="quizBtn" id="quizResetM">↺ Repetir quiz do zero</button></div>
+        <div class="quizResult" id="quizResult"></div>`;
+      document.querySelector("#quizSection").innerHTML = h;
+      document.querySelector("#quizResetM").onclick = () => {
+        cfg.game.mastery[sid] = []; save(); renderQuiz(sid); renderSubjects();
+      };
+      return;
+    }
+
+    h += `<form id="quizForm">`;
+    pend.forEach(qi => {
+      const q = qs[qi];
+      h += `<div class="q" id="q${qi}"><div class="qt"><b>${qi+1}.</b> ${q.q}</div>`;
+      q.o.forEach((opt, oi) => {
+        h += `<label class="opt"><input type="radio" name="q${qi}" value="${oi}"><span>${opt}</span></label>`;
+      });
+      h += `</div>`;
+    });
+    h += `<button type="button" class="quizBtn" id="quizSubmit">Submeter respostas</button></form>
+      <div class="quizResult" id="quizResult"></div>`;
+    document.querySelector("#quizSection").innerHTML = h;
+    document.querySelector("#quizSubmit").onclick = () => gradeQuiz(sid, pend);
+  }
+
+  function gradeQuiz(sid, pend){
+    const qs = TRILHAS[sid].quiz;
+    let gained = 0; const failed = [];
+    pend.forEach(qi => {
+      const q = qs[qi];
+      const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+      const qEl = document.querySelector(`#q${qi}`);
+      qEl.classList.remove("right", "wrong");
+      if(sel && +sel.value === q.a){
+        qEl.classList.add("right");
+        if(!gMast(sid).includes(qi)){ gMast(sid).push(qi); gained += 10; }
+      } else { failed.push(qi); qEl.classList.add("wrong"); }
+    });
+    if(gained) addXP(gained);
+    const pct = masteryPct(sid);
+    const done = gMast(sid).length === qs.length;
+
+    let h = `<div class="scoreCard ${done ? "pass" : "fail"}">
+      <div class="scoreNum">${pct}%</div>
+      <div>+${gained} XP nesta ronda · ${gMast(sid).length}/${qs.length} dominadas<br>
+      <b>${done ? "Mestria 100% alcançada! 🎉" : `Faltam ${failed.length} — estuda o tutorial e faz nova ronda.`}</b></div></div>`;
+
+    if(done){
+      if(!cfg.game.badges[sid]){
+        cfg.game.badges[sid] = true; addXP(50);
+        h += `<p class="passMsg">🏆 <b>Medalha da trilha desbloqueada (+50 XP)!</b> Excelente, ${cfg.name || "aluno"}. Escolhe outra trilha no menu da esquerda.</p>`;
+      } else {
+        h += `<p class="passMsg">Excelente, ${cfg.name || "aluno"}! Continuas com mestria total nesta trilha.</p>`;
+      }
+      confetti();
+    } else {
+      h += `<div class="failMsg"><h4>📖 Tutorial — ${failed.length} pergunta(s) falhada(s)</h4>
+        <p>Estuda a explicação de cada uma. Estas perguntas <b>voltam na próxima ronda</b> — a mestria só fecha a 100%.</p></div>`;
+      failed.forEach(qi => {
+        const q = qs[qi];
+        h += `<div class="review">
+          <div class="rq">${qi+1}. ${q.q}</div>
+          <div class="ra">✔ Resposta certa: <b>${q.o[q.a]}</b></div>
+          <div class="rexp">${q.deep || q.exp}</div>
+          <div class="reviewBtns"><button type="button" class="askKaroubi" data-qi="${qi}">🤖 Explorar com o Karoubi</button></div></div>`;
+      });
+      h += `<button type="button" class="quizBtn" id="quizRetry" style="margin-top:18px">🎯 Nova ronda — só as falhadas</button>`;
+    }
+    const res = document.querySelector("#quizResult");
+    res.innerHTML = h;
+    res.querySelectorAll(".askKaroubi").forEach(b => b.onclick = () => askKaroubi(sid, +b.dataset.qi));
+    if(!done){
+      document.querySelector("#quizRetry").onclick = () => {
+        renderQuiz(sid);
+        document.querySelector("#quizSection").scrollIntoView({ behavior:"smooth", block:"start" });
+      };
+    }
+    res.scrollIntoView({ behavior:"smooth", block:"start" });
+    try{
+      cfg.progress = cfg.progress || {};
+      cfg.progress[sid] = Math.max(cfg.progress[sid] || 0, pct);
+      save();
+    }catch(e){}
+    renderSubjects();
+  }
+
+  /* ---------- ligar ao seletor de cursos existente ---------- */
+  const _prevSelect = selectSubject;
+  selectSubject = function(id){
+    _prevSelect(id);
+    if(view === "aulas") renderAulas();
+  };
+
+  /* ---------- barras de mestria e medalhas na sidebar ---------- */
+  const _prevRenderSubjects = renderSubjects;
+  renderSubjects = function(){
+    _prevRenderSubjects();
+    document.querySelectorAll("#subjectList .subject").forEach((b, i) => {
+      const s = SUBJECTS[i];
+      if(!s || !TRILHAS[s.id]) return;
+      const pct = masteryPct(s.id);
+      const tx = b.querySelector(".tx");
+      tx.insertAdjacentHTML("beforeend", `<span class="subj-bar"><i style="width:${pct}%"></i></span>`);
+      if(pct === 100) tx.querySelector("b").insertAdjacentHTML("beforeend", " 🏆");
+    });
+  };
+  renderSubjects(); // re-render com barras de mestria
+
+  /* arranca já na vista de Aulas */
+  setView("aulas");
+
+})();
+
+</script>
+</body>
+</html>
